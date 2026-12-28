@@ -20,6 +20,7 @@ const DADOS = {
 "data": "2026-10-23",
 "url": "https://www.instagram.com/reel/De2etgTS6le/",
 "titulo": "Sorvete fit de maracujá",
+"sugestao": {"texto": "Taças de Sorvete", "link": "https://s.shopee.com.br/AKdHjchcIh"},
 "ingredientes": ["maracujá", "banana", "iogurte natural", "leite em pó", "adoçante"]
 },
 {
@@ -727,7 +728,8 @@ const DADOS = {
 "data": "2026-12-23",
 "url": "https://www.instagram.com/reel/DhTBgfCx_cB/",
 "titulo": "Geladinho fit de abacaxi",
-"ingredientes": ["abacaxi", "iogurte natural", "mel", "água", "limão"]
+"ingredientes": ["abacaxi", "iogurte natural", "mel", "água", "limão"],
+"sugestao": {"texto": "Liquidificador", "link": "https://s.shopee.com.br/6q3PXlmUWG"}
 },
 {
 "numero": 4,
@@ -748,6 +750,7 @@ const DADOS = {
 "data": "2026-12-26",
 "url": "https://www.instagram.com/reel/Dha_B-XSMQi/",
 "titulo": "Sorvete cremoso de banana com maracujá",
+"sugestao": {"texto": "Taças de Sorvete", "link": "https://s.shopee.com.br/AKdHjchcIh"},
 "ingredientes": ["banana", "creme de leite", "leite em pó", "maracujá"]
 },
 {
