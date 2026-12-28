@@ -1,0 +1,12 @@
+{
+  "name": "Receitas da Lioni",
+  "short_name": "Receitas Lioni",
+  "description": "Busque as receitas da Lioni pelo ingrediente que você tem em casa",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#f3e7d3",
+  "theme_color": "#b3541e",
+  "icons": [
+    { "src": "icone.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

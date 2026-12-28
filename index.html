@@ -67,7 +67,18 @@
               font-size: .92rem; color: #6b4a2f; }
   .sugestao a { color: #b3541e; font-weight: 700; text-decoration: none; }
   .sugestao a:hover { text-decoration: underline; }
+
+  /* Botão de instalar no celular */
+  #instalar { display: none; margin: 14px auto 4px; padding: 12px 28px;
+              font-size: 1rem; font-weight: 700; color: #fff; background: #2e7d32;
+              border: none; border-radius: 999px; cursor: pointer;
+              box-shadow: 0 4px 14px rgba(0,0,0,.18); }
+  #dica-iphone { display: none; text-align: center; color: #6b4a2f;
+                 font-size: .92rem; padding: 10px 16px 0; }
 </style>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#b3541e">
+<link rel="apple-touch-icon" href="icone.png">
 </head>
 <body>
 <div id="capa">
@@ -96,6 +107,11 @@
   <section class="grade" id="grade"></section>
   <p class="vazio" id="vazio" hidden>Nenhuma receita combina com essas marcações. Tente desmarcar algum ingrediente.</p>
 </main>
+
+<div style="text-align:center">
+  <button id="instalar" type="button">📱 Instalar no celular</button>
+  <p id="dica-iphone">Para instalar no iPhone: toque no botão <strong>Compartilhar</strong> do Safari e escolha <strong>Adicionar à Tela de Início</strong>.</p>
+</div>
 
 <footer id="retribuicao">
   <p>Gostou? <strong>SIGA O CANAL e COMPARTILHE</strong> — é a sua retribuição cordial pelo aplicativo gratuito.<br>
@@ -269,6 +285,26 @@ function formatarData(iso) {
 document.getElementById("iniciar").addEventListener("click", function () {
   document.getElementById("capa").remove();
 });
+
+// Botão de instalar: aparece quando o navegador permite instalar (Android/Chrome).
+let conviteInstalar = null;
+window.addEventListener("beforeinstallprompt", function (evento) {
+  evento.preventDefault();
+  conviteInstalar = evento;
+  document.getElementById("instalar").style.display = "inline-block";
+});
+document.getElementById("instalar").addEventListener("click", function () {
+  if (!conviteInstalar) return;
+  conviteInstalar.prompt();
+  conviteInstalar.userChoice.then(function () {
+    conviteInstalar = null;
+    document.getElementById("instalar").style.display = "none";
+  });
+});
+// No iPhone não há botão de instalar: mostra a instrução do Safari.
+if (/iPhone|iPad/.test(navigator.userAgent) && !window.navigator.standalone) {
+  document.getElementById("dica-iphone").style.display = "block";
+}
 </script>
 </body>
 </html>
