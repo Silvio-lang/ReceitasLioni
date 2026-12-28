@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Receitas da Lioni — busca por ingrediente</title>
+<!-- Aplicativo de receitas da Lioni — versão 1 (2026-12-27)
+     Dados: arquivo ingredientes.json, na mesma pasta desta página.
+     Regra do filtro (concepção do Silvio):
+       - receita entra se contiver TODOS os ingredientes desejados marcados;
+       - receita sai se contiver QUALQUER ingrediente indesejado marcado;
+       - sem nada marcado, mostra todas as receitas. -->
+<style>
+  :root{
+    --fundo:#fff8f0; --cartao:#ffffff; --texto:#3b2a20; --suave:#8a7364;
+    --destaque:#c75b39; --desejado:#2e7d4f; --indesejado:#b03a2e; --borda:#ecd9c8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--fundo);color:var(--texto)}
+  header{padding:20px 16px 8px;text-align:center}
+  header h1{margin:0;font-size:1.6rem;color:var(--destaque)}
+  header p{margin:6px 0 0;color:var(--suave)}
+  main{max-width:1100px;margin:0 auto;padding:12px 16px 40px}
+  .painel{background:var(--cartao);border:1px solid var(--borda);border-radius:14px;padding:14px;margin-bottom:14px}
+  .painel h2{margin:0 0 4px;font-size:1rem}
+  .painel .dica{margin:0 0 10px;color:var(--suave);font-size:.88rem}
+  #busca{width:100%;padding:10px 12px;border:1px solid var(--borda);border-radius:10px;font-size:1rem;margin-bottom:10px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;max-height:180px;overflow-y:auto;padding:2px}
+  .chip{border:1px solid var(--borda);background:#fff;border-radius:999px;padding:5px 11px;font-size:.88rem;cursor:pointer;color:var(--texto)}
+  .chip:hover{border-color:var(--destaque)}
+  .chip.desejado{background:var(--desejado);border-color:var(--desejado);color:#fff}
+  .chip.indesejado{background:var(--indesejado);border-color:var(--indesejado);color:#fff;text-decoration:line-through}
+  .acoes{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+  .acoes button{border:1px solid var(--borda);background:#fff;border-radius:10px;padding:8px 14px;cursor:pointer;font-size:.92rem}
+  #resumo{color:var(--suave)}
+  .grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+  .receita{background:var(--cartao);border:1px solid var(--borda);border-radius:14px;padding:14px;text-decoration:none;color:inherit;display:block}
+  .receita:hover{border-color:var(--destaque);box-shadow:0 2px 10px rgba(0,0,0,.06)}
+  .receita .numero{color:var(--suave);font-size:.8rem}
+  .receita h3{margin:4px 0 8px;font-size:1.05rem;line-height:1.3}
+  .receita .ing{color:var(--suave);font-size:.86rem;line-height:1.45}
+  .receita .assistir{margin-top:10px;color:var(--destaque);font-weight:600;font-size:.9rem}
+  #erro{display:none;background:#fdecea;border:1px solid #f2b8b0;color:#7c241a;border-radius:14px;padding:16px;margin-bottom:14px;line-height:1.5}
+  #erro label{display:inline-block;margin-top:10px;background:var(--destaque);color:#fff;border-radius:10px;padding:9px 16px;cursor:pointer}
+  #arquivo{display:none}
+  .vazio{text-align:center;color:var(--suave);padding:40px 0}
+</style>
+</head>
+<body>
+<header>
+  <h1>Receitas da Lioni</h1>
+  <p>Busque pelo ingrediente que você tem em casa — e exclua o que você não quer.</p>
+</header>
+<main>
+  <div id="erro"></div>
+
+  <section class="painel">
+    <h2>Ingredientes</h2>
+    <p class="dica">Toque uma vez para marcar como <strong>desejado</strong> (verde). Toque de novo para marcar como <strong>indesejado</strong> (vermelho). Toque a terceira vez para desmarcar.</p>
+    <input id="busca" type="search" placeholder="Filtrar a lista de ingredientes... ex.: banana">
+    <div class="chips" id="chips"></div>
+  </section>
+
+  <div class="acoes">
+    <button id="limpar" type="button">Limpar marcações</button>
+    <span id="resumo"></span>
+  </div>
+
+  <section class="grade" id="grade"></section>
+  <p class="vazio" id="vazio" hidden>Nenhuma receita combina com essas marcações. Tente desmarcar algum ingrediente.</p>
+</main>
+
+<script src="dados.js"></script>
+<script>
+"use strict";
+
+// Estado do filtro: dois conjuntos, desejados e indesejados.
+const desejados = new Set();
+const indesejados = new Set();
+let receitas = [];
+let ingredientesGeral = [];
+
+const elChips = document.getElementById("chips");
+const elGrade = document.getElementById("grade");
+const elResumo = document.getElementById("resumo");
+const elVazio = document.getElementById("vazio");
+const elErro = document.getElementById("erro");
+const elBusca = document.getElementById("busca");
+
+// ---------- Validação dos dados ----------
+// Confere a estrutura do JSON e a unicidade da chave "numero".
+// Devolve lista de problemas (vazia = tudo certo).
+function validar(dados) {
+  const problemas = [];
+  if (!dados || !Array.isArray(dados.videos)) {
+    problemas.push('O arquivo não tem a lista "videos".');
+    return problemas;
+  }
+  const numeros = new Set();
+  for (const v of dados.videos) {
+    if (typeof v.numero !== "number") problemas.push("Há um bloco sem número.");
+    else if (numeros.has(v.numero)) problemas.push("Número duplicado: " + v.numero + ".");
+    else numeros.add(v.numero);
+    if (!v.titulo) problemas.push("Receita nº " + v.numero + " está sem título.");
+    if (!v.url) problemas.push("Receita nº " + v.numero + " está sem link do vídeo.");
+    if (!Array.isArray(v.ingredientes)) problemas.push("Receita nº " + v.numero + " está sem a lista de ingredientes.");
+  }
+  return problemas;
+}
+
+// ---------- Carga dos dados ----------
+function usarDados(dados) {
+  const problemas = validar(dados);
+  if (problemas.length) {
+    mostrarErro("O arquivo de dados tem problema(s):<br>• " + problemas.join("<br>• "));
+    return;
+  }
+  receitas = dados.videos.filter(v => v.ingredientes.length > 0);
+  // Lista geral: usa a do arquivo; se faltar, monta a partir das receitas.
+  ingredientesGeral = Array.isArray(dados.ingredientes_geral) && dados.ingredientes_geral.length
+    ? dados.ingredientes_geral
+    : [...new Set(receitas.flatMap(v => v.ingredientes))].sort((a,b)=>a.localeCompare(b,"pt-BR"));
+  elErro.style.display = "none";
+  desenharChips();
+  aplicarFiltro();
+}
+
+function mostrarErro(mensagem) {
+  elErro.innerHTML = mensagem +
+    '<br><label for="arquivo">Escolher o arquivo ingredientes.json</label>' +
+    '<input type="file" id="arquivo" accept=".json,application/json">';
+  elErro.style.display = "block";
+  document.getElementById("arquivo").addEventListener("change", e => {
+    const arquivo = e.target.files[0];
+    if (!arquivo) return;
+    arquivo.text().then(texto => {
+      try { usarDados(JSON.parse(texto)); }
+      catch (err) { mostrarErro("Não consegui ler esse arquivo como JSON. Confira vírgulas e aspas.<br>Detalhe: " + err.message); }
+    });
+  });
+}
+
+// Os dados vêm do arquivo dados.js, carregado antes deste script.
+// Sem clique, sem servidor: funciona abrindo a página direto do disco,
+// no celular e na hospedagem.
+if (typeof DADOS !== "undefined") {
+  usarDados(DADOS);
+} else {
+  mostrarErro("Não encontrei o arquivo <strong>dados.js</strong> junto desta página. " +
+    "Confira se os dois arquivos estão na mesma pasta. Para testar agora, escolha o arquivo de dados:");
+}
+
+// ---------- Botões de ingredientes ----------
+function desenharChips() {
+  const termo = elBusca.value.trim().toLowerCase();
+  elChips.innerHTML = "";
+  for (const nome of ingredientesGeral) {
+    if (termo && !nome.toLowerCase().includes(termo)) continue;
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "chip" + (desejados.has(nome) ? " desejado" : indesejados.has(nome) ? " indesejado" : "");
+    b.textContent = nome;
+    b.addEventListener("click", () => alternar(nome));
+    elChips.appendChild(b);
+  }
+}
+
+// Ciclo de três estados: neutro -> desejado -> indesejado -> neutro.
+function alternar(nome) {
+  if (desejados.has(nome)) { desejados.delete(nome); indesejados.add(nome); }
+  else if (indesejados.has(nome)) { indesejados.delete(nome); }
+  else { desejados.add(nome); }
+  desenharChips();
+  aplicarFiltro();
+}
+
+elBusca.addEventListener("input", desenharChips);
+document.getElementById("limpar").addEventListener("click", () => {
+  desejados.clear(); indesejados.clear();
+  desenharChips(); aplicarFiltro();
+});
+
+// ---------- O filtro (o coração do aplicativo) ----------
+function passaNoFiltro(receita) {
+  const ings = new Set(receita.ingredientes);
+  for (const d of desejados) if (!ings.has(d)) return false;   // precisa ter TODOS os desejados
+  for (const i of indesejados) if (ings.has(i)) return false;  // não pode ter NENHUM indesejado
+  return true;
+}
+
+function aplicarFiltro() {
+  // Mais recentes primeiro: ordena pela data, depois pelo número.
+  const ordenadas = [...receitas].sort((a,b) =>
+    (b.data || "").localeCompare(a.data || "") || b.numero - a.numero);
+  const visiveis = ordenadas.filter(passaNoFiltro);
+
+  elGrade.innerHTML = "";
+  for (const r of visiveis) {
+    const a = document.createElement("a");
+    a.className = "receita";
+    a.href = r.url;
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.innerHTML =
+      '<div class="numero">Receita nº ' + r.numero + (r.data ? " · " + formatarData(r.data) : "") + "</div>" +
+      "<h3></h3>" +
+      '<div class="ing"></div>' +
+      '<div class="assistir">▶ Assistir ao vídeo</div>';
+    a.querySelector("h3").textContent = r.titulo;
+    a.querySelector(".ing").textContent = r.ingredientes.join(", ");
+    elGrade.appendChild(a);
+  }
+  elVazio.hidden = visiveis.length > 0;
+  elResumo.textContent = visiveis.length + " de " + receitas.length + " receitas" +
+    (desejados.size ? " · desejados: " + [...desejados].join(", ") : "") +
+    (indesejados.size ? " · sem: " + [...indesejados].join(", ") : "");
+}
+
+function formatarData(iso) {
+  const [ano, mes, dia] = iso.split("-");
+  return dia + "/" + mes + "/" + ano;
+}
+</script>
+</body>
+</html>
