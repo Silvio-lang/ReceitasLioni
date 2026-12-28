@@ -44,6 +44,7 @@
   #erro label{display:inline-block;margin-top:10px;background:var(--destaque);color:#fff;border-radius:10px;padding:9px 16px;cursor:pointer}
   #arquivo{display:none}
   .vazio{text-align:center;color:var(--suave);padding:40px 0}
+
   /* Capa de abertura */
   #capa { position: fixed; inset: 0; z-index: 10; background: #f3e7d3;
           display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -54,6 +55,13 @@
              letter-spacing: .08em; color: #fff; background: #b3541e; border: none;
              border-radius: 999px; cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,.2); }
   #iniciar:hover { background: #9a4718; }
+
+  /* Pedido cordial no rodapé */
+  #retribuicao { text-align: center; padding: 18px 16px 28px; color: #6b4a2f;
+                 font-size: .95rem; }
+  #retribuicao strong { letter-spacing: .04em; }
+  #retribuicao a { color: #b3541e; font-weight: 700; text-decoration: none; }
+  #retribuicao a:hover { text-decoration: underline; }
 </style>
 </head>
 <body>
@@ -84,6 +92,10 @@
   <p class="vazio" id="vazio" hidden>Nenhuma receita combina com essas marcações. Tente desmarcar algum ingrediente.</p>
 </main>
 
+<footer id="retribuicao">
+  <p>Gostou? <strong>SIGA O CANAL e COMPARTILHE</strong> — é a sua retribuição cordial pelo aplicativo gratuito.<br>
+  <a href="https://www.instagram.com/compartilhandoreceitascomlioni" target="_blank" rel="noopener">@compartilhandoreceitascomlioni</a></p>
+</footer>
 <script src="dados.js"></script>
 <script>
 "use strict";
