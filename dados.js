@@ -5,7 +5,8 @@ const DADOS = {
 "data": "2026-10-25",
 "url": "https://www.instagram.com/reel/De7056KO7de/",
 "titulo": "Sorvete de banana com chocolate",
-"ingredientes": ["banana", "chocolate"]
+"ingredientes": ["banana", "chocolate"],
+"sugestao": {"texto": "Colher de Sorvete Aço Inoxidável", "link": "https://s.shopee.com.br/2VuQNmPvt2"}
 },
 {
 "numero": 107,
