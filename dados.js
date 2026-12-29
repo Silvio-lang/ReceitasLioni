@@ -1,12 +1,29 @@
+//"sugestao": {"texto": "NOMEDOPRODUTO", "link": "LINK"}
 const DADOS = {
   "videos": [
+{
+"numero": 110,
+"data": "2026-12-29",
+"url": "https://www.instagram.com/reel/Dhh-XurCfkj/",
+"titulo": "Banoffee Fit de 90 Calorias",
+"sugestao": {"texto": "Forminhas de Silicone", "link": "https://s.shopee.com.br/1LiUCOf9iU"},
+"ingredientes": ["leite em pó", "banana", "doce de leite", "canela", "água"]
+},
+{
+"numero": 109,
+"data": "2026-12-28",
+"url": "https://www.instagram.com/reel/DhgUWnMyAYp/",
+"titulo": "Sorvete Cremoso de Café com Banana (Zero Açúcar)",
+"sugestao": {"texto": "Moedor de Carne e Mixer", "link": "https://s.shopee.com.br/2BHZzOL41x"},
+"ingredientes": ["banana", "creme de leite", "leite em pó", "café solúvel", "água", "leite", "adoçante"]
+},
 {
 "numero": 108,
 "data": "2026-10-25",
 "url": "https://www.instagram.com/reel/De7056KO7de/",
 "titulo": "Sorvete de banana com chocolate",
-"ingredientes": ["banana", "chocolate"],
-"sugestao": {"texto": "Colher de Sorvete Aço Inoxidável", "link": "https://s.shopee.com.br/2VuQNmPvt2"}
+"sugestao": {"texto": "Colher de Sorvete Aço Inoxidável", "link": "https://s.shopee.com.br/2VuQNmPvt2"},
+"ingredientes": ["banana", "chocolate"]
 },
 {
 "numero": 107,
@@ -728,8 +745,8 @@ const DADOS = {
 "data": "2026-12-23",
 "url": "https://www.instagram.com/reel/DhTBgfCx_cB/",
 "titulo": "Geladinho fit de abacaxi",
-"ingredientes": ["abacaxi", "iogurte natural", "mel", "água", "limão"],
-"sugestao": {"texto": "Liquidificador", "link": "https://s.shopee.com.br/6q3PXlmUWG"}
+"sugestao": {"texto": "Liquidificador", "link": "https://s.shopee.com.br/6q3PXlmUWG"},
+"ingredientes": ["abacaxi", "iogurte natural", "mel", "água", "limão"]
 },
 {
 "numero": 4,
